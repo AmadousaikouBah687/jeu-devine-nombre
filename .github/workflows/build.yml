@@ -1,27 +1,36 @@
 name: Fabriquer APK
-
 on:
   push:
     branches: [ main ]
-    
   workflow_dispatch:
-
 jobs:
   build:
     runs-on: ubuntu-22.04
     steps:
-      - name: Recuperer le code
-        uses: actions/checkout@v4
-      - name: Fabriquer l APK avec Buildozer
-        uses: ArtemSBulgakov/buildozer-action@v1
-        id: buildozer
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          command: buildozer android debug
-          workdir: .
-          buildozer_version: stable
-
-      - name: Donner l APK a telecharger
-        uses: actions/upload-artifact@v4
+          python-version: "3.10"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Installer les outils
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip autoconf automake libtool pkg-config cmake zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 libffi-dev libssl-dev libltdl-dev ccache gettext autopoint
+      - name: Installer Buildozer
+        run: |
+          python -m pip install --upgrade pip setuptools wheel
+          python -m pip install "virtualenv<20.26.1"
+          python -m pip install "Cython==0.29.36" buildozer
+      - name: Accepter la licence Android
+        run: |
+          sed -i 's/^# *android.accept_sdk_license.*/android.accept_sdk_license = True/' buildozer.spec
+          grep -q '^android.accept_sdk_license' buildozer.spec || sed -i '/^\[app\]/a android.accept_sdk_license = True' buildozer.spec
+      - name: Fabriquer l'APK
+        run: buildozer -v android debug
+      - uses: actions/upload-artifact@v4
         with:
           name: mon-jeu-apk
-          path: ${{ steps.buildozer.outputs.filename }}
+          path: bin/*.apk
