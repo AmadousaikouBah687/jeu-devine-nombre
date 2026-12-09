@@ -13,7 +13,7 @@ jobs:
       - name: Recuperer le code
         uses: actions/checkout@v4
       - name: Fabriquer l APK avec Buildozer
-        uses: kivy/buildozer-action@v1
+        uses: ArtemSBulgakov/buildozer-action@v1
         id: buildozer
         with:
           command: buildozer android debug
