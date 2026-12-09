@@ -27,9 +27,16 @@ jobs:
       - name: Regler Android
         run: |
           echo "SDK GitHub : $ANDROID_HOME"
+          ls $ANDROID_HOME
           ls $ANDROID_HOME/build-tools
           BT=$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
           echo "build-tools choisi : $BT"
+          SDKMANAGER=$(find $ANDROID_HOME -name sdkmanager -type f | head -1)
+          echo "sdkmanager trouve : $SDKMANAGER"
+          sudo mkdir -p $ANDROID_HOME/tools/bin
+          sudo ln -sf "$SDKMANAGER" $ANDROID_HOME/tools/bin/sdkmanager
+          ls -l $ANDROID_HOME/tools/bin/sdkmanager
+          yes | $ANDROID_HOME/tools/bin/sdkmanager --licenses > /dev/null || true
           python3 - <<PY
           import re, os
           bt = "$BT"
