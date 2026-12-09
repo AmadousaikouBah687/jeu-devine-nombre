@@ -24,10 +24,23 @@ jobs:
           python -m pip install --upgrade pip setuptools wheel
           python -m pip install "virtualenv<20.26.1"
           python -m pip install "Cython==0.29.36" buildozer
-      - name: Accepter la licence Android
+      - name: Regler Android
         run: |
-          sed -i 's/^# *android.accept_sdk_license.*/android.accept_sdk_license = True/' buildozer.spec
-          grep -q '^android.accept_sdk_license' buildozer.spec || sed -i '/^\[app\]/a android.accept_sdk_license = True' buildozer.spec
+          echo "SDK GitHub : $ANDROID_HOME"
+          ls $ANDROID_HOME/build-tools
+          BT=$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
+          echo "build-tools choisi : $BT"
+          python3 - <<PY
+          import re, os
+          bt = "$BT"
+          sdk = os.environ["ANDROID_HOME"]
+          s = open("buildozer.spec").read()
+          s = re.sub(r"(?m)^#?\s*android\.(accept_sdk_license|sdk_path|build_tools_version|api)\s*=.*$", "", s)
+          ajout = f"[app]\nandroid.accept_sdk_license = True\nandroid.sdk_path = {sdk}\nandroid.build_tools_version = {bt}\nandroid.api = 34\n"
+          s = s.replace("[app]", ajout, 1)
+          open("buildozer.spec", "w").write(s)
+          PY
+          grep -E "android\.(sdk_path|build_tools|api)" buildozer.spec
       - name: Fabriquer l'APK
         run: buildozer -v android debug
       - uses: actions/upload-artifact@v4
