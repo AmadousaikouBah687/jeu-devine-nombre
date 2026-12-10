@@ -8,14 +8,14 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
-      - name: Fabriquer avec Buildozer officiel
-        uses: ArtemSBulgakov/buildozer-action@v1
-        id: buildozer
-        with:
-          command: buildozer android debug
-          buildozer_version: stable
+      - name: Accepter la licence Android
+        run: |
+          sed -i 's/^#*android.accept_sdk_license.*/android.accept_sdk_license = True/' buildozer.spec
+          grep accept_sdk_license buildozer.spec
+      - name: Fabriquer l'APK
+        run: docker run --rm -v "$PWD:/home/user/hostcwd" ghcr.io/kivy/buildozer:latest android debug
       - name: Garder l'APK
         uses: actions/upload-artifact@v4
         with:
           name: mon-jeu-apk
-          path: ${{ steps.buildozer.outputs.filename }}
+          path: bin/*.apk
