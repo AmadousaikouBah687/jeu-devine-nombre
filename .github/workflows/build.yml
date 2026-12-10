@@ -8,10 +8,14 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
-      - name: Accepter la licence Android
+      - name: Regler les versions Android
         run: |
-          sed -i 's/^#*android.accept_sdk_license.*/android.accept_sdk_license = True/' buildozer.spec
-          grep accept_sdk_license buildozer.spec
+          sed -i -E 's/^#?[[:space:]]*android\.accept_sdk_license.*/android.accept_sdk_license = True/' buildozer.spec
+          sed -i -E 's/^#?[[:space:]]*android\.build_tools_version.*/android.build_tools_version = 34.0.0/' buildozer.spec
+          sed -i -E 's/^#?[[:space:]]*android\.api[[:space:]]*=.*/android.api = 34/' buildozer.spec
+          sed -i -E 's/^#?[[:space:]]*android\.sdk_path.*/# android.sdk_path/' buildozer.spec
+          sed -i -E 's/^#?[[:space:]]*android\.ndk_path.*/# android.ndk_path/' buildozer.spec
+          grep -E "android\.(accept|build_tools|api)" buildozer.spec
       - name: Fabriquer l'APK
         run: docker run --rm -v "$PWD:/home/user/hostcwd" ghcr.io/kivy/buildozer:latest android debug
       - name: Garder l'APK
